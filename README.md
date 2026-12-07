@@ -18,6 +18,11 @@ Ubuntu/WSL:
 
 ```bash
 python3 /mnt/c/Agents/solidPrinciples/runManually.py
+cd /mnt/c/Agents/solidPrinciples
+./runManually.py
+./runManuallyUi.sh
+# Permission-safe fallback:
+bash ./runManuallyUi.sh
 ```
 
 Run the local browser UI (examples are displayed and are not executed):
