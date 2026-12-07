@@ -1,0 +1,69 @@
+{
+  "principles": [
+    {
+      "id": "srp",
+      "short": "SRP",
+      "name": "Single Responsibility Principle",
+      "definition": "A class or module should have one reason to change.",
+      "problem": "Business calculation, presentation, persistence, and transport concerns are combined in one class.",
+      "smell": "A class has unrelated public methods, imports unrelated libraries, and changes for many different stakeholders.",
+      "flow": "Separate cohesive responsibilities behind focused classes; coordinate them in a small application/service layer.",
+      "useCases": ["Invoice calculation", "Persistence services", "Report formatting", "Independent unit tests"],
+      "benefits": ["Focused tests", "Lower change risk", "Clear ownership", "Reusable responsibilities"],
+      "tradeoffs": ["More classes and collaboration", "Responsibilities must be identified by business reason, not method count"],
+      "refactor": "Extract calculation, formatting, and persistence into classes/modules with one focused reason to change."
+    },
+    {
+      "id": "ocp",
+      "short": "OCP",
+      "name": "Open/Closed Principle",
+      "definition": "Software entities should be open for extension but closed for modification.",
+      "problem": "Adding a new behavior requires editing a growing conditional in stable client code.",
+      "smell": "Long if/else or switch blocks repeat type/category checks across the codebase.",
+      "flow": "Model varying behavior behind an interface or function contract and inject new implementations.",
+      "useCases": ["Discount policies", "Payment methods", "Export formats", "Validation rules"],
+      "benefits": ["Safer extension", "Less regression risk", "Pluggable rules", "Better policy testing"],
+      "tradeoffs": ["Adds abstractions", "Do not predict every future variation; add extension points where change is real"],
+      "refactor": "Replace repeated conditionals with interchangeable policy implementations."
+    },
+    {
+      "id": "lsp",
+      "short": "LSP",
+      "name": "Liskov Substitution Principle",
+      "definition": "Objects of a base type must be replaceable by subtype objects without breaking expected behavior.",
+      "problem": "A subclass inherits a method it cannot meaningfully support and throws, ignores, or changes the contract.",
+      "smell": "Code checks the runtime subclass, methods throw UnsupportedOperationException, or preconditions become stricter.",
+      "flow": "Model capabilities separately so a client only receives types supporting the operations it needs.",
+      "useCases": ["Bird/flight models", "Read-only and writable stores", "Payment/refund capabilities"],
+      "benefits": ["Reliable polymorphism", "Fewer type checks", "Stronger contracts"],
+      "tradeoffs": ["May require interface segregation and hierarchy redesign", "Inheritance is not identity alone"],
+      "refactor": "Move optional capabilities to separate base types/interfaces instead of forcing every subtype to implement them."
+    },
+    {
+      "id": "isp",
+      "short": "ISP",
+      "name": "Interface Segregation Principle",
+      "definition": "Clients should not be forced to depend on methods they do not use.",
+      "problem": "A broad interface grows until unrelated implementers provide fake, empty, or throwing methods.",
+      "smell": "Implementations have no-op methods, comments like 'not applicable', or depend on unrelated API changes.",
+      "flow": "Split broad interfaces into cohesive capabilities and let each client depend on only the required contract.",
+      "useCases": ["Human/robot workers", "Media devices", "Repository read/write contracts"],
+      "benefits": ["Smaller dependencies", "Easier mocks", "Safer evolution", "More accurate capabilities"],
+      "tradeoffs": ["More interfaces/types", "Avoid splitting every method if cohesion is still meaningful"],
+      "refactor": "Extract role-focused interfaces such as Workable, Eatable, Readable, and Writable."
+    },
+    {
+      "id": "dip",
+      "short": "DIP",
+      "name": "Dependency Inversion Principle",
+      "definition": "High-level policy and low-level details should depend on abstractions.",
+      "problem": "Business code constructs a concrete database, HTTP client, or file service and cannot be tested or replaced.",
+      "smell": "new is used for infrastructure inside domain services, or concrete SDK types spread through business logic.",
+      "flow": "Define a narrow abstraction in the business boundary and inject a concrete implementation from composition code.",
+      "useCases": ["Repository abstractions", "Notification providers", "Storage backends", "External API clients"],
+      "benefits": ["Testability", "Replaceable infrastructure", "Stable business policy"],
+      "tradeoffs": ["Requires composition/injection setup", "Too many interfaces can hide straightforward code"],
+      "refactor": "Inject a Repository/Notifier/Storage abstraction rather than constructing a concrete implementation inside policy."
+    }
+  ]
+}
