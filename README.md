@@ -1,6 +1,6 @@
 # SOLID Principles Learning
 
-A terminal-first Java/Python explorer for all five SOLID principles. Each principle includes fundamentals, violation symptoms, refactoring guidance, use cases, tradeoffs, and complete BAD and GOOD programs.
+A terminal and browser Java/Python explorer for all five SOLID principles. Each principle includes fundamentals, violation symptoms, refactoring guidance, use cases, tradeoffs, and complete BAD and GOOD programs.
 
 ## Start
 
@@ -19,6 +19,22 @@ Ubuntu/WSL:
 ```bash
 python3 /mnt/c/Agents/solidPrinciples/runManually.py
 ```
+
+Run the local browser UI (examples are displayed and are not executed):
+
+```powershell
+python runManuallyUi.py
+```
+
+Git Bash/WSL:
+
+```bash
+./runManuallyUi.sh
+# or explicitly:
+python3 runManuallyUi.py
+```
+
+Open `http://127.0.0.1:8000/`. Search/filter every principle, view all Java/Python BAD and GOOD examples, copy code, navigate Back/Home, or quit the server. Use `--host` and `--port` to change the endpoint.
 
 ## Menu
 
@@ -86,10 +102,12 @@ python -m unittest discover -s tests -v
 ## Modular layout
 
 - `runManually.py`: menus, copy/save/live actions.
+- `runManuallyUi.py`: dependency-free local HTTP server and browser UI.
+- `runManuallyUi.sh`: executable Unix entry point that invokes Python.
 - `catalog.py`: catalog validation.
 - `data/principles.json`: all explanations and learning metadata.
 - `snippets/java_catalog.py`: Java bad/good examples.
 - `snippets/python_catalog.py`: Python bad/good examples.
 - `snippets/languages.py`: language routing.
 - `live_debugger.py`: Python/JDB tracing.
-- `tests/test_app.py`: compile/runtime/menu/copy tests.
+- `tests/test_app.py`: compile/runtime/menu/copy and local HTTP UI tests.
