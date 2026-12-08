@@ -41,6 +41,20 @@ python3 runManuallyUi.py
 
 Open `http://127.0.0.1:8000/`. Search/filter every principle, view all Java/Python BAD and GOOD examples, copy code, navigate Back/Home, or quit the server. Use `--host` and `--port` to change the endpoint.
 
+## Latest Updates
+
+Choose **Latest Updates** in the terminal or browser, or run:
+
+```bash
+python runManually.py --latest
+```
+
+The dependency-free checker is bounded to Python What's New, Oracle Java SE
+language documentation, and Microsoft's architectural-principles guide. It
+records the UTC checked-at time and clearly labels online, cached fallback, or
+local fallback results. Each result explains verified changes, relevance to
+SOLID, and what to learn next; it does not invent release or feature claims.
+
 ## Menu
 
 1. Choose Java or Python.

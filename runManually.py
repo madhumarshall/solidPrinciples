@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from catalog import CatalogError, SolidCatalog
+from latest_updates import check_latest_updates, format_latest_updates
 from live_debugger import run_java, run_python
 from snippets.languages import LANGUAGE_EXAMPLES, LANGUAGE_LABELS, example
 
@@ -307,11 +308,19 @@ class SolidPrinciplesApp:
         while True:
             language = menu(
                 "SOLID Principles",
-                [("Java bad/good examples", "java"), ("Python bad/good examples", "python")],
+                [
+                    ("Latest Updates - official docs and release notes", "latest"),
+                    ("Java bad/good examples", "java"),
+                    ("Python bad/good examples", "python"),
+                ],
                 back=False,
             )
             if language == EXIT:
                 return 0
+            if language == "latest":
+                print(format_latest_updates(check_latest_updates()))
+                input("\nEnter to return to the menu: ")
+                continue
             if self.language_menu(str(language)) == EXIT:
                 return 0
 
@@ -335,6 +344,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--live-manual", action="store_true")
     parser.add_argument("--raw-debug", action="store_true")
     parser.add_argument("--doctor", action="store_true")
+    parser.add_argument("--latest", action="store_true",
+                        help="Check a bounded set of official updates with cache fallback.")
     return parser.parse_args()
 
 
@@ -354,6 +365,9 @@ def main() -> int:
             "principles": len(app.catalog.principles),
             "languages": sorted(LANGUAGE_LABELS),
         }, indent=2))
+        return 0
+    if args.latest:
+        print(format_latest_updates(check_latest_updates()))
         return 0
     if args.list:
         app.list_principles(args.language)

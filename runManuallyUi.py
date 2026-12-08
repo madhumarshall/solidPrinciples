@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from catalog import CatalogError, SolidCatalog
+from latest_updates import check_latest_updates
 from snippets.languages import LANGUAGE_EXAMPLES
 
 ROOT = Path(__file__).resolve().parent
@@ -79,12 +80,13 @@ PAGE = r"""<!doctype html>
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}.card{display:block;text-align:left;padding:1rem;background:#142137;border:1px solid #2d405c;border-radius:.7rem;color:inherit}
     .card:hover{border-color:#69a8ff;background:#182b47}.muted{color:#aab8ca}.detail-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
     .panel{padding:1rem;background:#142137;border:1px solid #2d405c;border-radius:.7rem}.code-panel{margin:1rem 0}.code-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-    pre{overflow:auto;padding:1rem;background:#07101d;border-radius:.5rem;line-height:1.45;white-space:pre;tab-size:4}a{color:#8bc1ff}ul{padding-left:1.2rem}.danger{border-color:#9d4c55}.status{min-height:1.4rem}
+    pre{overflow:auto;padding:1rem;background:#07101d;border-radius:.5rem;line-height:1.45;white-space:pre;tab-size:4}a{color:#8bc1ff}ul{padding-left:1.2rem}.danger{border-color:#9d4c55}.status{min-height:1.4rem}dialog{max-width:760px;width:calc(100% - 2rem);background:#111d31;color:#e5edf8;border:1px solid #47617f;border-radius:.75rem}.updates-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}.updates-source{margin:1rem 0;padding:1rem;background:#17263b;border-radius:.55rem}.online-label{color:#7ee0ad}.fallback-label{color:#ffd37a}
   </style>
 </head>
 <body>
-<header><button id="home">Home</button><button id="back">Back</button><h1>SOLID Principles Explorer</h1><button id="quit" class="danger">Quit server</button></header>
+<header><button id="home">Home</button><button id="back">Back</button><h1>SOLID Principles Explorer</h1><button id="latest">Latest Updates</button><button id="quit" class="danger">Quit server</button></header>
 <main><p class="muted">Examples are displayed only; code is never executed by this server.</p><section id="app"><p>Loading catalog...</p></section><div id="status" class="status"></div></main>
+<dialog id="updates"><div id="updates-body">Checking official sources...</div><button id="updates-close">Close</button></dialog>
 <script>
 const app=document.querySelector('#app'), statusEl=document.querySelector('#status');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,6 +120,8 @@ async function detail(id){
 }
 async function route(){try{const m=location.hash.match(/^#\\/topic\\/(.+)$/);m?await detail(decodeURIComponent(m[1])):await home()}catch(e){app.innerHTML=`<p>Unable to load: ${esc(e.message)}</p>`}}
 window.onhashchange=route;document.querySelector('#home').onclick=()=>location.hash='';document.querySelector('#back').onclick=()=>history.length>1?history.back():location.hash='';
+document.querySelector('#updates-close').onclick=()=>document.querySelector('#updates').close();
+document.querySelector('#latest').onclick=async()=>{const dialog=document.querySelector('#updates'),body=document.querySelector('#updates-body');body.innerHTML='<p>Checking official sources...</p>';dialog.showModal();try{const data=await json('/api/latest-updates');body.innerHTML=`<div class="updates-head"><h2>Latest Updates</h2><strong class="${data.online?'online-label':'fallback-label'}">${esc(data.status.toUpperCase())}</strong></div><p class="muted">Checked at ${esc(data.checked_at)}</p>${data.sources.map(s=>`<section class="updates-source"><strong class="${s.status==='online'?'online-label':'fallback-label'}">${esc(s.status.toUpperCase())} · ${esc(s.name)}</strong>${s.latest_release?`<p><b>Latest release:</b> ${esc(s.latest_release)}</p>`:''}<p><b>What changed:</b> ${esc(s.what_changed)}</p><p><b>Why it matters:</b> ${esc(s.why_it_matters)}</p><p><b>Learn next:</b> ${esc(s.learn_next)}</p><a href="${esc(s.url)}" target="_blank" rel="noreferrer">Official source</a>${s.release_url&&s.release_url!==s.url?` · <a href="${esc(s.release_url)}" target="_blank" rel="noreferrer">Release notes</a>`:''}</section>`).join('')}<p class="muted">${esc(data.limitation)}</p>`}catch(e){body.innerHTML=`<p>Updates could not be checked: ${esc(e.message)}</p>`}};
 document.querySelector('#quit').onclick=async()=>{if(!confirm('Stop the local UI server?'))return;try{await json('/quit',{method:'POST'});statusEl.textContent='Server stopped. You can close this tab.'}catch(e){statusEl.textContent='Server stopped.'}document.querySelector('#quit').disabled=true};route();
 </script></body></html>"""
 
@@ -140,6 +144,8 @@ class UiHandler(BaseHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
         if path in ("", "/", "/index.html"):
             self.send_bytes(200, "text/html; charset=utf-8", PAGE.encode())
+        elif path == "/api/latest-updates":
+            self.send_json(200, check_latest_updates())
         elif path == "/api/catalog":
             self.send_json(200, catalog_payload())
         elif path.startswith("/api/topic/"):

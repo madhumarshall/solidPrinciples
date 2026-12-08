@@ -7,6 +7,7 @@ import threading
 import unittest
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -122,6 +123,13 @@ class SolidPrinciplesTests(unittest.TestCase):
             self.assertIn("Search topics", page)
             self.assertIn("Quit server", page)
             self.assertIn("never executed", page)
+            self.assertIn("Latest Updates", page)
+            with mock.patch("runManuallyUi.check_latest_updates", return_value={
+                "academy": "test", "checked_at": "now", "status": "fallback",
+                "online": False, "sources": [], "limitation": "test",
+            }):
+                with urllib.request.urlopen(base + "/api/latest-updates", timeout=5) as response:
+                    self.assertEqual(__import__("json").load(response)["status"], "fallback")
             with urllib.request.urlopen(base + "/api/catalog", timeout=5) as response:
                 payload = __import__("json").loads(response.read())
             ids = {topic["id"] for group in payload["groups"] for topic in group["topics"]}

@@ -1,3 +1,5 @@
 __pycache__/
 *.py[cod]
 *.class
+data/latest_updates_cache.json
+data/latest_updates_cache.json.new
